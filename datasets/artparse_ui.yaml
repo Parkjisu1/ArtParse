@@ -1,0 +1,32 @@
+# ArtParse AI - UI 분석 데이터셋 설정
+# YOLOv10 학습용 YAML
+
+path: ../datasets/ui
+train: images/train
+val: images/val
+test: images/test
+
+nc: 15
+
+names:
+  0: button
+  1: icon
+  2: panel
+  3: dialog
+  4: tooltip
+  5: tab
+  6: progress_bar
+  7: hp_bar
+  8: inventory_slot
+  9: minimap
+  10: skill_button
+  11: notification
+  12: currency
+  13: quest_panel
+  14: chat_box
+
+# Annotation 정책
+# - panel 안의 button, icon은 각각 독립 annotation
+# - 중첩 UI는 가장 안쪽 요소 우선
+# - 텍스트만 있는 라벨은 annotation 대상 아님
+# - 최소 크기: 12x12 px

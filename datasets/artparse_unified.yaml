@@ -1,0 +1,64 @@
+# ArtParse AI - 통합 데이터셋 설정
+# 캐릭터 + UI + 배경 전체 클래스
+# YOLOv10 학습용 YAML
+
+path: ../datasets/unified
+train: images/train
+val: images/val
+test: images/test
+
+nc: 49
+
+names:
+  # Character Parts (0-19)
+  0: char_face
+  1: char_hair
+  2: char_eye
+  3: char_mouth
+  4: char_ear
+  5: char_body
+  6: char_arm
+  7: char_hand
+  8: char_leg
+  9: char_foot
+  10: char_top
+  11: char_bottom
+  12: char_dress
+  13: char_outer
+  14: char_shoes
+  15: char_hat
+  16: char_glasses
+  17: char_ribbon
+  18: char_weapon
+  19: char_accessory
+  # UI Elements (20-34)
+  20: ui_button
+  21: ui_icon
+  22: ui_panel
+  23: ui_dialog
+  24: ui_tooltip
+  25: ui_tab
+  26: ui_progress_bar
+  27: ui_hp_bar
+  28: ui_inventory_slot
+  29: ui_minimap
+  30: ui_skill_button
+  31: ui_notification
+  32: ui_currency
+  33: ui_quest_panel
+  34: ui_chat_box
+  # Background Elements (35-48)
+  35: bg_sky
+  36: bg_cloud
+  37: bg_building
+  38: bg_road
+  39: bg_grass
+  40: bg_tree
+  41: bg_water
+  42: bg_rock
+  43: bg_mountain
+  44: bg_indoor_wall
+  45: bg_floor
+  46: bg_lighting_effect
+  47: bg_particle_effect
+  48: bg_background_object

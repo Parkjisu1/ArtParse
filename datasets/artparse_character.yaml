@@ -1,0 +1,39 @@
+# ArtParse AI - 캐릭터 파츠 데이터셋 설정
+# YOLOv10 학습용 YAML
+
+path: ../datasets/character  # 데이터셋 루트
+train: images/train
+val: images/val
+test: images/test
+
+# 클래스 수
+nc: 20
+
+# 클래스 이름
+names:
+  0: face
+  1: hair
+  2: eye
+  3: mouth
+  4: ear
+  5: body
+  6: arm
+  7: hand
+  8: leg
+  9: foot
+  10: top
+  11: bottom
+  12: dress
+  13: outer
+  14: shoes
+  15: hat
+  16: glasses
+  17: ribbon
+  18: weapon
+  19: accessory
+
+# Annotation 정책
+# - 최소 크기: 8x8 px (640 기준)
+# - 겹침 허용: 얼굴 위의 헤어, 의상 위의 액세서리 등
+# - 우선순위: 가려진 부분은 보이는 영역만 annotation
+# - face 안의 eye, mouth는 별도 bbox로 표기

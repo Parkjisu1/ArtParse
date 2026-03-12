@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+yolov10_env/
+venv/
+.venv/
+
+# YOLOv10 repo (clone separately)
+yolov10/
+
+# Models (large files)
+models/*.pt
+models/*.onnx
+models/*.engine
+
+# Outputs
+outputs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runs
+runs/

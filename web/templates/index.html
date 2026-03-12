@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtParse AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-dim: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --char-color: #f97583;
+            --ui-color: #79c0ff;
+            --bg-color: #56d364;
+            --danger: #f85149;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header h1 span { color: var(--accent); }
+
+        .header .subtitle {
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.05);
+        }
+
+        .upload-zone p { color: var(--text-dim); margin-top: 8px; }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--text-dim);
+        }
+
+        #file-input { display: none; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        select, input[type="range"] {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: var(--accent-hover); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: var(--border); }
+
+        /* Preview */
+        .preview-container {
+            position: relative;
+            max-height: 500px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        /* Results */
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-char { background: rgba(249,117,131,0.2); color: var(--char-color); }
+        .badge-ui { background: rgba(121,192,255,0.2); color: var(--ui-color); }
+        .badge-bg { background: rgba(86,211,100,0.2); color: var(--bg-color); }
+
+        .assets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .asset-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .asset-card:hover { border-color: var(--accent); }
+
+        .asset-card img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: contain;
+            border-radius: 4px;
+            background: repeating-conic-gradient(#1a1a2e 0% 25%, #0d1117 0% 50%) 50% / 16px 16px;
+        }
+
+        .asset-card .label {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .asset-card .conf {
+            font-size: 10px;
+            color: var(--accent);
+        }
+
+        /* Stats */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child { border-bottom: none; }
+        .stat-value { font-weight: 600; color: var(--accent); }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Summary bar */
+        .summary-bar {
+            display: flex;
+            gap: 16px;
+            padding: 12px 16px;
+            background: var(--bg);
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .summary-item .num {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .summary-item .lbl {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1><span>ArtParse</span> AI</h1>
+            <div class="subtitle">캐릭터 · 배경 · UI 아트워크 분석 및 파츠 추출</div>
+        </div>
+        <div>
+            <button class="btn btn-secondary" onclick="loadStats()">통계</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Upload -->
+        <div class="card">
+            <h2>이미지 업로드</h2>
+            <div class="upload-zone" id="dropZone" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon">+</div>
+                <p>클릭하거나 드래그하여 이미지 업로드</p>
+                <p style="font-size:12px">PNG, JPG, WEBP 지원</p>
+            </div>
+            <input type="file" id="file-input" accept="image/*" onchange="handleFile(this.files[0])">
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>도메인</label>
+                    <select id="domain">
+                        <option value="">전체</option>
+                        <option value="character">캐릭터</option>
+                        <option value="ui">UI</option>
+                        <option value="background">배경</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>신뢰도: <span id="confVal">0.35</span></label>
+                    <input type="range" id="confidence" min="0.1" max="0.9" step="0.05" value="0.35"
+                           oninput="document.getElementById('confVal').textContent=this.value">
+                </div>
+                <div class="control-group" style="justify-content:flex-end">
+                    <button class="btn" id="analyzeBtn" onclick="analyze()" disabled>분석 시작</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="card">
+            <h2>미리보기</h2>
+            <div class="preview-container" id="previewContainer">
+                <p style="color:var(--text-dim)">이미지를 업로드하세요</p>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="card full-width loading" id="loadingCard">
+            <div class="spinner"></div>
+            <p>분석 중...</p>
+        </div>
+
+        <!-- Results -->
+        <div class="card full-width" id="resultCard" style="display:none">
+            <div class="result-header">
+                <h2>분석 결과</h2>
+                <span id="elapsed" style="color:var(--text-dim);font-size:13px"></span>
+            </div>
+
+            <div class="summary-bar" id="summaryBar"></div>
+
+            <!-- Visualization -->
+            <div class="preview-container" id="vizContainer" style="margin-bottom:16px;display:none">
+            </div>
+
+            <!-- Assets Grid -->
+            <h2 style="margin-bottom:12px">추출된 에셋</h2>
+            <div class="assets-grid" id="assetsGrid"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card full-width" id="statsCard" style="display:none">
+            <h2>시스템 통계</h2>
+            <div id="statsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentFile = null;
+
+        // Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            currentFile = file;
+            document.getElementById('analyzeBtn').disabled = false;
+
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('previewContainer').innerHTML =
+                    `<img src="${e.target.result}" alt="preview">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyze() {
+            if (!currentFile) return;
+
+            const btn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loadingCard');
+            const resultCard = document.getElementById('resultCard');
+
+            btn.disabled = true;
+            loading.style.display = 'block';
+            resultCard.style.display = 'none';
+
+            const form = new FormData();
+            form.append('file', currentFile);
+            form.append('domain', document.getElementById('domain').value);
+            form.append('confidence', document.getElementById('confidence').value);
+            form.append('save_assets', 'true');
+
+            try {
+                const res = await fetch('/api/detect', { method: 'POST', body: form });
+                const data = await res.json();
+
+                loading.style.display = 'none';
+                resultCard.style.display = 'block';
+
+                document.getElementById('elapsed').textContent = `${data.elapsed}s`;
+
+                // Summary
+                const summaryBar = document.getElementById('summaryBar');
+                const bd = data.summary?.by_domain || {};
+                summaryBar.innerHTML = `
+                    <div class="summary-item">
+                        <div class="num">${data.total_detections}</div>
+                        <div class="lbl">탐지</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="num">${data.total_assets}</div>
+                        <div class="lbl">에셋</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="num">${bd.character || 0}</div>
+                        <div class="lbl" style="color:var(--char-color)">캐릭터</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="num">${bd.ui || 0}</div>
+                        <div class="lbl" style="color:var(--ui-color)">UI</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="num">${bd.background || 0}</div>
+                        <div class="lbl" style="color:var(--bg-color)">배경</div>
+                    </div>
+                `;
+
+                // Visualization
+                if (data.output_dir) {
+                    const vizContainer = document.getElementById('vizContainer');
+                    vizContainer.style.display = 'flex';
+                    vizContainer.innerHTML = `<img src="/outputs/${data.output_dir}/visualization.png" alt="viz" onerror="this.parentElement.style.display='none'">`;
+                }
+
+                // Load assets
+                if (data.job_id) loadJobAssets(data.job_id, data.output_dir);
+
+            } catch (err) {
+                loading.style.display = 'none';
+                alert('분석 실패: ' + err.message);
+            }
+
+            btn.disabled = false;
+        }
+
+        async function loadJobAssets(jobId, outputDir) {
+            try {
+                const res = await fetch(`/api/jobs/${jobId}`);
+                const data = await res.json();
+
+                const grid = document.getElementById('assetsGrid');
+                grid.innerHTML = '';
+
+                for (const asset of data.assets) {
+                    const domainClass = asset.domain === 'character' ? 'badge-char' :
+                                       asset.domain === 'ui' ? 'badge-ui' : 'badge-bg';
+                    const card = document.createElement('div');
+                    card.className = 'asset-card';
+                    card.innerHTML = `
+                        <img src="/outputs/${outputDir}/${asset.thumbnail || asset.filename}"
+                             alt="${asset.class_name}"
+                             loading="lazy">
+                        <div class="label">
+                            <span class="badge ${domainClass}">${asset.domain}</span>
+                            ${asset.class_name.replace(/^(char_|ui_|bg_)/, '')}
+                        </div>
+                        <div class="conf">${(asset.confidence * 100).toFixed(1)}%</div>
+                    `;
+                    card.onclick = () => window.open(`/outputs/${outputDir}/${asset.filename}`, '_blank');
+                    grid.appendChild(card);
+                }
+            } catch (err) {
+                console.error('에셋 로드 실패:', err);
+            }
+        }
+
+        async function loadStats() {
+            const card = document.getElementById('statsCard');
+            card.style.display = card.style.display === 'none' ? 'block' : 'none';
+            if (card.style.display === 'none') return;
+
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+
+                document.getElementById('statsContent').innerHTML = `
+                    <div class="stat-row"><span>총 작업 수</span><span class="stat-value">${data.total_jobs}</span></div>
+                    <div class="stat-row"><span>총 에셋 수</span><span class="stat-value">${data.total_assets}</span></div>
+                    ${Object.entries(data.by_domain || {}).map(([k,v]) =>
+                        `<div class="stat-row"><span>${k}</span><span class="stat-value">${v}</span></div>`
+                    ).join('')}
+                `;
+            } catch (err) {
+                document.getElementById('statsContent').innerHTML = '<p>통계를 불러올 수 없습니다.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
